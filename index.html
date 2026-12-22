@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIDNIGHT LEDGER</title><meta name="author" content="Olly Yuan"><meta name="description" content="An original retro anime mystery game."><link rel="stylesheet" href="style.css"></head>
+<body>
+<section class="opening" id="opening" aria-labelledby="openingTitle">
+<div class="cover-languages language-switch" role="group" aria-label="Language"><button id="coverZh" lang="zh-CN">中文</button><button id="coverEn" lang="en">EN</button></div>
+<div class="opening-inner"><h1 id="openingTitle" class="title-logo">MIDNIGHT LEDGER</h1><p id="openingLine"></p><nav class="cover-menu"><button id="startGame"></button><button id="openGuide"></button></nav></div>
+<footer class="cover-credit">© 2026 Olly Yuan <span aria-hidden="true">·</span> Original Game</footer>
+</section>
+<dialog id="guideDialog" aria-labelledby="guideTitle"><h2 id="guideTitle" class="title-logo"></h2><p id="guideIntro"></p><ul id="guideRules"></ul><p id="guidePrologue" class="guide-prologue"></p><div class="modal-actions"><button id="closeGuide"></button></div></dialog>
+<main id="game">
+<header><strong class="brand title-logo">MIDNIGHT LEDGER</strong><div class="chapter"><span id="chapter"></span><b id="clock">19:00</b></div><div class="header-actions"><div class="language-switch" role="group" aria-label="Language"><button id="langZh" lang="zh-CN">中文</button><button id="langEn" lang="en">EN</button></div><button id="music"></button><button id="reset"></button></div></header>
+<div class="board">
+<section class="stage" id="stage">
+<div class="scene-tag"><span class="dot"></span><div class="location-copy"><span id="location"></span><time id="sceneDate"></time></div></div>
+<div id="chapterTitle" class="chapter-title"><span>PROLOGUE</span><h1 id="chapterName"></h1></div>
+<div id="endTitle" class="end-title title-logo" hidden></div>
+<div class="portrait" id="portrait"><div id="portraitLabel" class="portrait-label"></div></div>
+<div class="dialogue" id="dialoguePanel">
+<div class="speaker" id="speaker"></div><p id="dialogue"></p>
+<div class="dialogue-bottom"><span id="roundLabel"></span><button id="next"></button></div>
+<div class="options" id="options"></div>
+</div>
+</section>
+<aside class="sidebar">
+<section class="status"><h2 id="ledgerTitle"></h2><div class="cash"><small id="cashLabel"></small><div id="money"></div></div><div class="risk-label"><span id="riskLabel"></span><b id="riskText"></b></div><div class="risk-track"><div id="riskBar"></div></div><div class="stats"><div><small id="salesLabel"></small><b id="sales"></b></div><div><small id="trustLabel"></small><b id="trust"></b></div><div><small id="turnLabel"></small><b id="turn"></b></div></div></section>
+<section class="notebook"><div class="note-heading"><h2 id="notebookTitle"></h2><button id="clearNotes" title="Clear notes">×</button></div><textarea id="notes" spellcheck="false" aria-label="Notes"></textarea></section>
+</aside>
+</div>
+</main>
+<dialog id="modal"><h2 id="modalTitle"></h2><p id="modalBody"></p><div class="modal-actions"><button id="cancelModal"></button><button id="confirmModal"></button></div></dialog>
+<audio id="bgm" loop preload="auto" src="assets/moonwheel.mp3"></audio><audio id="suspense" loop preload="auto" src="assets/suspense.mp3"></audio>
+<audio id="phoneRing" preload="auto" src="assets/phone-ring.wav"></audio>
+<script src="story.js"></script><script src="game.js"></script>
+</body></html>

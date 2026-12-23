@@ -24,3 +24,8 @@
 .cover-credit{position:absolute;z-index:2;bottom:clamp(12px,3vh,30px);left:16px;right:16px;text-align:center;color:#c9a572;font-family:"Baskerville","Times New Roman",serif;font-size:clamp(12px,1.15vw,15px);letter-spacing:.12em;text-shadow:0 1px 3px #0b0710;pointer-events:none}
 .cover-credit span{margin:0 .4em}
 @media(max-height:540px){.opening{overflow:auto;padding-bottom:16px}.cover-credit{position:relative;inset:auto;align-self:end;padding-top:14px}}
+.portrait.c1-kuro{background-image:url('chapter1-kuro.png');background-size:200% 100%}
+.portrait.c1-guests{background-image:url('chapter1-guests.png');background-size:200% 100%}
+.option:disabled{opacity:.5;cursor:default}
+.evidence{position:absolute;top:15%;left:18%;max-width:66%;padding:20px 26px;white-space:pre-line;line-height:1.8;color:#3c2321;background:#debe92;border:5px double #6b4a36;box-shadow:8px 12px 30px #0a0719bb;transform:rotate(-2deg);font-weight:650;z-index:2}
+.evidence[hidden]{display:none}

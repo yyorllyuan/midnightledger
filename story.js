@@ -16,7 +16,7 @@ line('narrator','十二月十七日，晚上七点。月轮赌场刚刚开门，
 line('narrator','舞团的美咲两天前失踪了。今天，团长森报了警，一位警察来到赌场调查。','Misaki, one of the dancers, went missing two days ago. Mori, the troupe director, reported her missing today. A detective has come to investigate.'),
 line('narrator','这位警察是酒吧的常客。绫甚至知道他每次输钱之后会点什么酒。','The detective is a regular at the bar. Aya even knows what he orders after a losing streak.'),
 line('narrator','绫翻到十五号晚上的一张酒单复写联：22点49分，七号桌点了两杯酒，记在员工招待账户上。她记得那天并没有安排员工招待。','Aya finds a carbon copy of the tab from the fifteenth. Two drinks at Table Seven, 10:49 p.m., charged to the staff hospitality account. There was no staff reception scheduled that evening.'),
-line('narrator','原单上的签字被涂掉了，不过复写联上还能看见一个“K”。那是黑泽的签字。','The signature on the original has been crossed out, but a faint “K” is still visible on the copy. It’s Kurosawa’s signature.',true)
+line('narrator','原单上的签字被涂掉了，不过复写联上还能看见一个“K”。那是赌场老板黑泽的签字。','The signature on the original has been crossed out, but a faint “K” is still visible on the copy. It’s the signature of Kurosawa, the casino owner.',true)
 ],
 buyers:[
 {who:'ren',lines:[

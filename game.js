@@ -11,7 +11,10 @@ const yen=n=>'¥ '+n.toLocaleString('en-US');
 const initial=()=>({version:5,round:0,phase:'prologue',question:0,answers:[],queue:prologue,index:0,heard:[],active:-1,selected:-1,money:2000,risk:10,trust:50,sales:0,pending:[],nextClue:null,history:[],lastType:'',ending:false});
 let s=initial();
 try{const old=JSON.parse(localStorage.getItem('midnightLedgerV5'));if(old?.version===5&&Array.isArray(old.queue)&&old.round>=0&&old.round<rounds.length)s=old}catch{}
-for(const page of s.queue){if(Array.isArray(page.text)&&typeof page.text[0]==='string')page.text[0]=page.text[0].replace('今天，一位警察来到赌场调查。','今天一位警察来到赌场调查。')}
+// Preserve existing cash, notes, and choices; refresh only saved dialogue.
+for(const page of [...s.queue,...(s.nextClue?[s.nextClue]:[])]){if(Array.isArray(page.text))page.text=page.text.map(t=>dialogueRevisions[t]||t)}
+if(s.phase==='confirm'&&s.selected>=0){const b=rounds[s.round].buyers[s.selected];s.queue=[line('narrator','确认以 '+yen(b.offer)+' 的价格卖给'+cast[b.who].name[0]+'？','Sell to '+cast[b.who].name[1]+' for '+yen(b.offer)+'?')];s.index=0}
+
 if(s.phase==='ending'&&!s.queue.some(page=>page.transition)){const previous=s.index;s.queue.unshift(...transitionPages());s.index=previous===0?0:previous+2}
 let notes='';
 try{notes=localStorage.getItem('midnightLedgerNotes')||''}catch{}
@@ -50,38 +53,52 @@ function queue(phase,lines){s.phase=phase;s.queue=lines;s.index=0}
 function startRound(){const r=rounds[s.round],lines=[];s.heard=[];s.active=-1;s.selected=-1;s.lastType='';if(s.nextClue){lines.push(s.nextClue);s.nextClue=null}lines.push(...r.intro);queue('intro',lines)}
 function transitionPages(){return [
 {...line('narrator','莲和玲奈先后离开了吧台。绫收起两只空酒杯，目光不经意地掠过七号桌。','Ren and Rena leave the bar one after the other. Aya collects their empty glasses, her gaze drifting toward Table Seven.'),transition:true},
-{...line('aya','一个急着立功，一个肯为一枚耳环出四万。呵……看来月轮又有好戏要上演了。','One desperate to make a name for himself, the other willing to pay forty thousand for a single earring. Heh… looks like Moonwheel is in for another show.',false,'smile'),transition:true}
+{...line('aya','一个急着破案，一个肯为一枚耳环出四万。看来这几天有得忙了。','One is desperate to solve the case, the other offered forty thousand for an earring. Looks like it’ll be a busy few days.',false,'smile'),transition:true}
 ]}
 function finish(){s.nextClue=null;const lines=[...transitionPages(),
 {...line('narrator','吧台下的电话忽然响了。绫放下手中的酒杯。','The phone beneath the counter suddenly rings. Aya sets down her glass.',true),scene:'phone',ring:true},
 {...line('narrator','绫拿起听筒。电话那头停顿了片刻。','Aya lifts the receiver. There is a brief silence on the other end.',true),scene:'phone'},
-{...line('caller','明晚12点开一桌，老位置，七号桌。','Open a table tomorrow at midnight. The usual spot. Table Seven.',true),scene:'table'},
+{...line('caller','明晚12点开一桌，老位置，七号桌。','Tomorrow night, midnight. A table for us. The usual one, Table Seven.',true),scene:'table'},
 {...line('narrator','序章结束','END OF PROLOGUE',true),scene:'table',endCard:true}
 ];queue('ending',lines);s.ending=true}
 function chooseBuyer(i){if(s.phase!=='inquiry'||s.heard.includes(i))return;s.active=i;s.heard.push(i);queue('conversation',rounds[s.round].buyers[i].lines)}
-function selectOffer(i){if(s.phase!=='offer')return;s.selected=i;const b=rounds[s.round].buyers[i];queue('confirm',[line('narrator','绫把情报放在'+tr(cast[b.who].name)+'面前。'+yen(b.offer)+'。一旦松手，就没有办法让今晚回到原样。','Aya places the information before '+tr(cast[b.who].name)+'. '+yen(b.offer)+'. Once I let go, tonight can never be the same.')]);
-// Keep the bilingual confirmation independent of the current language.
-s.queue[0].text=L('我把情报放在'+cast[b.who].name[0]+'面前。'+yen(b.offer)+'。一旦松手，就没有办法让今晚回到原样。','Aya places the information before '+cast[b.who].name[1]+'. '+yen(b.offer)+'. Once I let go, tonight can never be the same.')}
+function selectOffer(i){if(s.phase!=='offer')return;s.selected=i;const b=rounds[s.round].buyers[i];queue('confirm',[line('narrator','确认以 '+yen(b.offer)+' 的价格卖给'+cast[b.who].name[0]+'？','Sell to '+cast[b.who].name[1]+' for '+yen(b.offer)+'?')]);}
 function trade(i){const r=rounds[s.round];if(i<0){s.trust=clamp(s.trust-2);s.lastType='pass';s.history.push({round:s.round,buyer:-1});queue('result',[r.pass]);return}
 const b=r.buyers[i];s.money+=b.offer;s.trust=clamp(s.trust+b.trust);s.sales++;s.history.push({round:s.round,buyer:i,risk:b.risk,delay:b.delay});s.lastType=b.risk>=14?'risky':'calm';if(b.delay)s.pending.push({due:s.round+2,risk:b.delay});s.nextClue=b.clue;
 
-const reaction=b.risk>=14?line('aya','……成交。记得你答应过我的事。','…Deal. Remember what you promised me.',true,'awkward'):line('aya','合作愉快。下次有消息，记得先来找我。','A pleasure doing business. Come to me first if you hear anything.',false,'smile');
+const reaction=b.risk>=14?line('aya','好，成交。','All right. Deal.',true,'awkward'):line('aya','收到了。下次有消息再来找我。','Got it. Come see me if you hear anything else.',false,'smile');
 queue('result',[b.outcome,reaction]);
 }
-function next(){activate();if(s.index<s.queue.length-1){s.index++;render();return}switch(s.phase){case'prologue':startRound();break;case'intro':case'conversation':queue('inquiry',[line('narrator',s.heard.length===2?'两杯酒，一份情报。钱的数目并不是唯一的区别。':'绫抬眼看向另一位客人。','Two glasses, one secret. The price is not the only difference.')]);if(s.heard.length!==2)s.queue[0].text=L('绫抬眼看向另一位客人。','Aya looks toward the other guest.');break;case'result':if(s.round===rounds.length-1)finish();else{s.round++;startRound()}break;default:return}render()}
+function next(){activate();if(s.index<s.queue.length-1){s.index++;render();return}switch(s.phase){case'prologue':startRound();break;case'intro':case'conversation':queue('inquiry',[line('narrator',s.heard.length===2?'两边的报价都知道了，该决定了。':'还有一位客人没谈。','Aya has heard both offers. Time to decide.')]);if(s.heard.length!==2)s.queue[0].text=L('还有一位客人没谈。','There’s still another guest to speak to.');break;case'result':if(s.round===rounds.length-1)finish();else{s.round++;startRound()}break;default:return}render()}
 function offer(){queue('offer',[line('narrator','出售这份情报，还是留在手里？','Sell this information, or keep it?')]);render()}
 function option(title,sub,click,cls=''){const b=document.createElement('button');b.className='option '+cls;const text=document.createElement('strong');text.textContent=tr(title);b.append(text);if(sub){const small=document.createElement('small');small.textContent=tr(sub);b.append(small)}b.onclick=()=>{activate();click();render()};$('options').append(b)}
 function setText(id,key){$(id).textContent=tr(ui[key])}
+// Fictional story time; listening order changes who is present, not the flow of time.
+function storyClock(state=s){
+ const base=state.round===0?19*60:19*60+40;
+ const ratio=()=>state.queue.length>1?state.index/(state.queue.length-1):0;
+ let minutes=base;
+ switch(state.phase){
+ case 'prologue':minutes=19*60;break;
+ case 'intro':minutes=base+Math.floor(4*ratio());break;
+ case 'conversation':minutes=base+(state.heard.length===1?5:17)+Math.floor(10*ratio());break;
+ case 'inquiry':minutes=base+[4,15,27][Math.min(2,state.heard.length)];break;
+ case 'offer':case 'confirm':minutes=base+29;break;
+ case 'result':minutes=base+31+Math.floor(3*ratio());break;
+ case 'ending':minutes=20*60+15+Math.floor(5*ratio());break;
+ }
+ return String(Math.floor(minutes/60)%24).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+}
 function render(){
 renderGuide();
 document.documentElement.lang=lang==='en'?'en':'zh-CN';$('langZh').setAttribute('aria-pressed',String(lang==='zh'));$('langEn').setAttribute('aria-pressed',String(lang==='en'));
 for(const [id,key] of Object.entries({chapter:'chapter',chapterName:'chapterName',location:'location',ledgerTitle:'ledger',cashLabel:'cash',riskLabel:'risk',salesLabel:'sales',trustLabel:'trust',turnLabel:'turn',notebookTitle:'notebook',reset:'restart'}))setText(id,key);
-$('music').textContent=tr(music?ui.musicOn:ui.musicOff);$('money').textContent=yen(s.money);$('riskText').textContent=(100-s.risk)+' / 100';$('riskBar').style.width=(100-s.risk)+'%';$('riskBar').style.background=s.risk>=65?'#bc4439':s.risk>=35?'#d39d4f':'#79a991';$('riskText').style.color=s.risk>=65?'#e98771':s.risk>=35?'#e5b673':'#9fd4b7';$('sales').textContent=s.sales;$('trust').textContent=s.trust;$('turn').textContent=(s.phase==='prologue'?0:s.round+1)+' / '+rounds.length;const time=s.phase==='prologue'?'19:00':s.phase==='ending'?'20:00':rounds[s.round].time;$('clock').textContent=time;$('sceneDate').textContent=tr(L('12月17日 · '+time,'DEC 17 · '+time));
+$('music').textContent=tr(music?ui.musicOn:ui.musicOff);$('money').textContent=yen(s.money);$('riskText').textContent=(100-s.risk)+' / 100';$('riskBar').style.width=(100-s.risk)+'%';$('riskBar').style.background=s.risk>=65?'#bc4439':s.risk>=35?'#d39d4f':'#79a991';$('riskText').style.color=s.risk>=65?'#e98771':s.risk>=35?'#e5b673':'#9fd4b7';$('sales').textContent=s.sales;$('trust').textContent=s.trust;$('turn').textContent=(s.phase==='prologue'?0:s.round+1)+' / '+rounds.length;const time=storyClock();$('clock').textContent=time;$('sceneDate').textContent=tr(L('12月17日 · '+time,'DEC 17 · '+time));
 $('chapterTitle').hidden=s.phase!=='prologue';$('roundLabel').textContent=s.phase==='prologue'?tr(ui.prologue):s.phase==='ending'?tr(ui.ending):s.phase==='failed'?tr(ui.badEnd):tr(rounds[s.round].title);
 const current=s.queue[s.index]||s.queue[0];const person=cast[current.who]||cast.narrator;const caller=current.who==='caller';const narration=current.who==='narrator'||(!caller&&!tr(person.name));$('speaker').hidden=narration;$('portrait').hidden=narration||caller;$('dialoguePanel').classList.toggle('caption-narrative',narration);$('speaker').textContent=caller?tr(L('电话那头','Caller')):tr(person.name);$('dialogue').textContent=tr(current.text);
 const emotion=current.who==='aya'?(current.emotion||(s.risk>=65?'tense':'')):'';
 $('portrait').classList.toggle('aya-expressions',!!emotion);$('portrait').classList.toggle('rena-subtle',current.who==='rena'&&current.emotion==='subtle');$('portrait').style.backgroundPosition=emotion?({smile:'left center',awkward:'center center',tense:'right center'}[emotion]||'left center'):['left center','center center','right center'][person.portrait];$('portraitLabel').textContent=tr(person.name)+(tr(person.role)?' / '+tr(person.role):'');$('portrait').classList.toggle('tense',s.risk>=70&&!narration);$('portrait').classList.toggle('reaction',s.phase==='result'&&s.lastType==='risky'&&s.index===1&&s.risk<70);
-$('stage').classList.toggle('suspense',desiredMood()==='tense');$('stage').classList.toggle('phone-shot',current.scene==='phone');$('stage').classList.toggle('table-shot',current.scene==='table');$('stage').classList.toggle('end-card',!!current.endCard);$('endTitle').hidden=!current.endCard;$('endTitle').textContent=tr(L('序章结束','END OF PROLOGUE'));$('openingLine').textContent=tr(L('尽可能赚更多钱，也要全身而退。请时刻留意你的安全值。','Make as much money as you can. Get out in one piece. Keep an eye on your safety.'));syncMusic();if(current.ring&&music&&musicStarted){const ring=$('phoneRing');if(ring.paused&&ring.currentTime===0){ring.volume=.45;ring.play().catch(()=>{})}}else{$('phoneRing').pause();$('phoneRing').currentTime=0}
+$('stage').classList.toggle('suspense',desiredMood()==='tense');$('stage').classList.toggle('phone-shot',current.scene==='phone');$('stage').classList.toggle('table-shot',current.scene==='table');$('stage').classList.toggle('end-card',!!current.endCard);$('endTitle').hidden=!current.endCard;$('endTitle').textContent=tr(L('序章结束','END OF PROLOGUE'));$('openingLine').textContent=tr(L('尽可能赚更多钱，也要全身而退。请时刻留意你的安全值。','Make as much money as you can. Stay safe.'));syncMusic();if(current.ring&&music&&musicStarted){const ring=$('phoneRing');if(ring.paused&&ring.currentTime===0){ring.volume=.45;ring.play().catch(()=>{})}}else{$('phoneRing').pause();$('phoneRing').currentTime=0}
 $('options').replaceChildren();$('next').hidden=false;$('next').textContent=tr(ui.next);
 if(s.phase==='prologue'){$('next').hidden=true;questions[s.question].choices.forEach((c,i)=>option(c,null,()=>answer(i)))}
 else if(s.phase==='inquiry'){$('next').hidden=true;if(s.heard.length<2){rounds[s.round].buyers.forEach((b,i)=>{if(!s.heard.includes(i))option(L('与'+cast[b.who].name[0]+'交谈','Talk to '+cast[b.who].name[1]),cast[b.who].role,()=>chooseBuyer(i))})}else option(ui.deal,null,offer)}

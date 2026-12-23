@@ -29,3 +29,11 @@
 .option:disabled{opacity:.5;cursor:default}
 .evidence{position:absolute;top:15%;left:18%;max-width:66%;padding:20px 26px;white-space:pre-line;line-height:1.8;color:#3c2321;background:#debe92;border:5px double #6b4a36;box-shadow:8px 12px 30px #0a0719bb;transform:rotate(-2deg);font-weight:650;z-index:2}
 .evidence[hidden]{display:none}
+.intel-button{display:block;width:100%;margin-top:12px;padding:10px 12px;text-align:left;border:1px solid #9d7e5c;background:#30252b;color:#f1d3a2;font-size:15px;font-weight:650}
+.intel-button:hover,.intel-button:focus-visible{background:#503331}
+#intelDialog{width:min(580px,88vw);max-height:85vh;overflow:auto}
+#intelList{display:grid;gap:8px;margin:14px 0 20px}
+.intel-entry{border:1px solid #73594d;background:#19141f;padding:11px 14px}
+.intel-entry summary{cursor:pointer;color:#efd3a3;font-weight:650;font-size:16px}
+.intel-entry ul{padding-left:1.3em;margin-bottom:0;line-height:1.65;color:#e1cbb4;font-size:15px}
+.intel-entry li{margin:5px 0}

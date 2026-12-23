@@ -17,7 +17,7 @@ const c1Offers=[
 ];
 const c1EarOffers=[{id:'ren',price:12000,safe:-2},{id:'rena',price:50000,safe:-4}];
 const c1Results=[
-{ren:[line('ren','我会先查清楚，不急着把它交上去。','I’ll look into it first. There’s no rush to turn it in.')],rena:[line('rena','这比酒单本身有用多了。','This is much more useful than the tab itself.')],kuro:[line('kuro','辛苦了，今晚下班的事我会替你安排。','Good work. I’ll make arrangements for you after closing.')]},
+{ren:[line('ren','青岚集团？他们前阵子不是还办了场慈善晚宴吗？','Seiran Group? Didn’t they host a charity gala recently?'),line('ren','我会先查清楚，不急着把它交上去。','I’ll look into it first. There’s no rush to turn it in.')],rena:[line('rena','……青岚？我以前查过他们的一些资金往来。没想到会在这里再碰到这个名字。','…Seiran? I investigated some of their financial dealings years ago. I didn’t expect to see that name here.',false,'subtle'),line('rena','这比酒单本身有用多了。','This is much more useful than the tab itself.')],kuro:[line('kuro','青岚是这里的老客户。不过他们特意来改这笔账，倒让我有点意外。','Seiran has been a client for years. I’m a little surprised they went to the trouble of amending this bill.'),line('kuro','辛苦了，今晚下班的事我会替你安排。','Good work. I’ll make arrangements for you after closing.')]},
 {ren:chapter1Text.r2renResult,rena:chapter1Text.r2renaResult,wata:chapter1Text.r2wataResult},
 {ren:[line('ren','我去和森确认。对方既然不是来办案的，就得弄清楚他为什么来。','I’ll check with Mori. If he wasn’t there on a case, I need to know why he came.')],rena:[line('rena','好。森那边我会想办法确认，你不用再为我多问。','All right. I’ll find a way to check with Mori. You don’t need to ask around for me.')],kuro:[line('kuro','多谢。往后有人打听你或者舞团的事，先让前台知道。','Thanks. If anyone asks about you or the troupe, let reception know first.')]}
 ];

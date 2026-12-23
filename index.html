@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIDNIGHT LEDGER</title><meta name="author" content="Olly Yuan"><meta name="description" content="An original retro anime mystery game."><link rel="stylesheet" href="style.css?v=11"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIDNIGHT LEDGER</title><meta name="author" content="Olly Yuan"><meta name="description" content="An original retro anime mystery game."><link rel="stylesheet" href="style.css?v=12"></head>
 <body>
 <section class="opening" id="opening" aria-labelledby="openingTitle">
 <div class="cover-languages language-switch" role="group" aria-label="Language"><button id="coverZh" lang="zh-CN">中文</button><button id="coverEn" lang="en">EN</button></div>
@@ -24,12 +24,13 @@
 </section>
 <aside class="sidebar">
 <section class="status"><h2 id="ledgerTitle"></h2><div class="cash"><small id="cashLabel"></small><div id="money"></div></div><div class="risk-label"><span id="riskLabel"></span><b id="riskText"></b></div><div class="risk-track"><div id="riskBar"></div></div><div class="stats"><div><small id="salesLabel"></small><b id="sales"></b></div><div><small id="trustLabel"></small><b id="trust"></b></div><div><small id="turnLabel"></small><b id="turn"></b></div></div></section>
-<section class="notebook"><div class="note-heading"><h2 id="notebookTitle"></h2><button id="clearNotes" title="Clear notes">×</button></div><textarea id="notes" spellcheck="false" aria-label="Notes"></textarea></section>
+<section class="notebook"><div class="note-heading"><h2 id="notebookTitle"></h2><button id="clearNotes" title="Clear notes">×</button></div><button id="openIntel" class="intel-button"></button><textarea id="notes" spellcheck="false" aria-label="Notes"></textarea></section>
 </aside>
 </div>
 </main>
+<dialog id="intelDialog" aria-labelledby="intelTitle"><h2 id="intelTitle"></h2><div id="intelList"></div><div class="modal-actions"><button id="closeIntel"></button></div></dialog>
 <dialog id="modal"><h2 id="modalTitle"></h2><p id="modalBody"></p><div class="modal-actions"><button id="cancelModal"></button><button id="confirmModal"></button></div></dialog>
 <audio id="bgm" loop preload="auto" src="assets/moonwheel.mp3"></audio><audio id="suspense" loop preload="auto" src="assets/suspense.mp3"></audio>
 <audio id="phoneRing" preload="auto" src="assets/phone-ring.wav"></audio>
-<script src="story.js?v=11"></script><script src="dialogue-revisions.js?v=11"></script><script src="chapter1-data.js?v=11"></script><script src="chapter1.js?v=11"></script><script src="game.js?v=11"></script>
+<script src="story.js?v=12"></script><script src="dialogue-revisions.js?v=12"></script><script src="chapter1-data.js?v=12"></script><script src="chapter1.js?v=12"></script><script src="intel.js?v=12"></script><script src="game.js?v=12"></script>
 </body></html>

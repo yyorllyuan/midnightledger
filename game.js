@@ -33,7 +33,7 @@ function startGame(){const el=$('opening');if(el.hidden||el.classList.contains('
 const guide={
 intro:L('在月轮，秘密有价，安全也有代价。尽可能赚取财富，然后全身而退。','At Moonwheel, secrets have a price. So does safety. Make your fortune and get out in one piece.'),
 rules:[
-L('听清每位客人的话，把值得怀疑的线索记进笔记。','Listen closely to every guest. Record suspicious details in your notebook.'),
+L('已获得的具体情报可随时查阅档案。把自己的发现记进手写笔记。','Review discovered intel in the archive at any time. Record your own observations in the notebook.'),
 L('情报可以出售，也可以保留。最高的出价未必是最安全的选择。','Sell your intel or keep it. The highest offer is not always the safest.'),
 L('安全值越低，处境越危险；归零可能意味着故事提前结束。','The lower your safety, the greater the danger. At zero, your story may end early.'),
 L('有些代价不会立刻出现，有些机会也不会再来。','Some costs appear only later. Some opportunities never return.')
@@ -107,11 +107,11 @@ else if(s.phase==='confirm'){$('next').hidden=true;option(ui.confirm,yen(rounds[
 else if((s.phase==='ending'||s.phase==='failed')&&s.index===s.queue.length-1){$('next').hidden=true;if(s.phase==='ending')option(L('进入第一章','Enter Chapter One'),null,startChapterOne);option(ui.retry,null,()=>ask('reset'),'pass')}
 
 else if(s.phase==='result'&&s.index===s.queue.length-1&&s.round===rounds.length-1){$('next').textContent=tr(ui.end)}
-if(s.chapter===1)c1Display();else{$('chapterTitle').querySelector('span').textContent='PROLOGUE';$('evidence').hidden=true;}$('notes').ariaLabel=tr(ui.notebook);$('clearNotes').title=tr(ui.clear);save()
+if(s.chapter===1)c1Display();else{$('chapterTitle').querySelector('span').textContent='PROLOGUE';$('evidence').hidden=true;}syncIntel();$('notes').ariaLabel=tr(ui.notebook);$('clearNotes').title=tr(ui.clear);save()
 }
 let modalMode='reset';function ask(mode){modalMode=mode;$('modalTitle').textContent=tr(mode==='notes'?ui.clear:ui.resetAsk);$('modalBody').textContent=tr(mode==='notes'?ui.clearPrompt:ui.resetPrompt);$('cancelModal').textContent=tr(ui.no);$('confirmModal').textContent=tr(ui.yes);$('modal').showModal()}
 $('startGame').onclick=startGame;$('openGuide').onclick=()=>$('guideDialog').showModal();$('closeGuide').onclick=()=>$('guideDialog').close();$('coverZh').onclick=()=>setLang('zh');$('coverEn').onclick=()=>setLang('en');
 $('langZh').onclick=()=>setLang('zh');$('langEn').onclick=()=>setLang('en');$('music').onclick=setMusic;$('reset').onclick=()=>ask('reset');$('next').onclick=next;$('clearNotes').onclick=()=>ask('notes');$('cancelModal').onclick=()=>$('modal').close();$('confirmModal').onclick=()=>{if(modalMode==='notes'){$('notes').value='';try{localStorage.removeItem('midnightLedgerNotes')}catch{}}else{s=initial();render();cover()}$('modal').close()};$('notes').value=notes;$('notes').addEventListener('input',e=>{try{localStorage.setItem('midnightLedgerNotes',e.target.value)}catch{}});
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!['TEXTAREA','INPUT','BUTTON'].includes(e.target.tagName)&&!$('next').hidden&&!$('modal').open&&!$('guideDialog').open&&$('opening').hidden){e.preventDefault();next()}});
-$('bgm').volume=0;$('suspense').volume=0;render();
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!['TEXTAREA','INPUT','BUTTON'].includes(e.target.tagName)&&!$('next').hidden&&!$('modal').open&&!$('guideDialog').open&&!$('intelDialog').open&&$('opening').hidden){e.preventDefault();next()}});
+$('openIntel').onclick=()=>{renderIntel();$('intelDialog').showModal()};$('closeIntel').onclick=()=>$('intelDialog').close();$('bgm').volume=0;$('suspense').volume=0;render();
 cover();

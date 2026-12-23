@@ -39,9 +39,13 @@ line('aya','工作？这里可没有坏人。','Work? There are no bad people he
 line('rena','这里当然没有坏人。月轮最擅长的，就是让坏人看起来像好人。','Of course not. Moonwheel’s greatest talent is making bad people look respectable.',true),
 line('narrator','赌场里一直有玲奈和莲的暧昧传闻。绫还注意到，黑泽对玲奈总是格外客气。','Romantic rumours about Rena and Ren have been circulating around the casino. Aya has also noticed that Kurosawa is unusually accommodating towards Rena.'),
 line('aya','你在查失踪的舞女？','Are you investigating the missing dancer?'),
-line('rena','美咲是我的线人。十五号她说整理了几页旧账目的复印件，想拿给我看。十一点前她给我打过电话，说查到了以前是谁替那个账户付钱的。后来就联系不上了。','Misaki is my source. On the fifteenth, she said she had copied a few pages of old account records for me. She called before eleven and said she’d found out who used to pay into that account. I haven’t heard from her since.',true),
-line('aya','她说是哪家公司了吗？','Did she tell you which company it was?'),
-line('rena','还没。要是能看到那晚的酒单，或许就能对上她查到的东西。那张复写联，一万四，行吗？','Not yet. That night’s tab might help me make sense of what she found. Fourteen thousand for the copy. Deal?',true)
+line('rena','美咲是我的线人。十五号晚上，她本来约了我见面，说找到了几张旧账目的复印件。','Misaki is my source. We were supposed to meet on the evening of the fifteenth. She said she’d found copies of a few old accounts.'),
+line('aya','你什么时候对赌场的账目这么感兴趣了？','Since when have you been so interested in the casino’s accounts?'),
+line('rena','不是赌场的账目，是那个招待账户。我以前调查过一些事情，和这个账户的付款方有关。不过那条线索很多年前就断了。','Not the casino’s books. That hospitality account. I once investigated something connected to whoever funded it. But the trail went cold years ago.'),
+line('aya','所以，美咲是在帮你查以前的案子？','So Misaki was helping you investigate an old case?'),
+line('rena','算是吧。十一点前她给我打过电话，说有了新的发现，等见面再详细告诉我。后来就联系不上了。','More or less. She called me before eleven. She said she’d found something new and would tell me in person. I haven’t been able to reach her since.'),
+line('aya','她有说更多吗？','Did she say anything else?'),
+line('rena','没来得及。要是能看看那晚的酒单，或许就能对上她查到的东西。那张复写联，一万四，行吗？','She didn’t get the chance. That night’s tab might help me make sense of what she found. Fourteen thousand for the copy. Deal?',true)
 ],offer:14000,risk:22,trust:5,delay:12,outcome:line('rena','她将酒单装进文件袋。「我认识这个记账方式，但我希望你别再去问老板。」','She slips the tab into a file envelope. “I recognize this accounting method. But I hope you won’t ask the owner about it.”',true),clue:line('narrator','玲奈拿来一张她之前收到的旧照片。美咲手里那张纸上，能看到同样的招待账户记号。','Rena brings back an earlier photograph she received. The slip in Misaki’s hand bears the same hospitality account reference.',true)}
 ],pass:line('narrator','绫把复写联收回抽屉，决定暂时留着。','Aya puts the copy back in the drawer and decides to keep it for now.')},
 {

@@ -20,7 +20,7 @@ line('narrator','原单上的签字被涂掉了，不过复写联上还能看见
 ],
 buyers:[
 {who:'ren',lines:[
-line('ren','老样子。少一点冰。','The usual. A little less ice.'),
+line('ren','山崎十二年，少放点冰。','Yamazaki 12. A little less ice.'),
 line('aya','一个月没见了。我还以为你终于下决心戒赌了。','A whole month. I thought you’d finally decided to give up gambling.'),
 line('ren','上个月来这儿赌了几把，被同事举报了，停职一个月。现在上头对我意见可大了。','I came here to gamble last month. A colleague reported me, and I got suspended for a month. My boss isn’t exactly pleased with me.',true),
 line('aya','那你今天是来翻本的，还是来查案的？','So, are you here to win your money back or to work on a case?',false,'smile'),
@@ -46,7 +46,7 @@ line('aya','所以，美咲是在帮你查以前的案子？','So Misaki was hel
 line('rena','算是吧。十一点前她给我打过电话，说有了新的发现，等见面再详细告诉我。后来就联系不上了。','More or less. She called me before eleven. She said she’d found something new and would tell me in person. I haven’t been able to reach her since.'),
 line('aya','她有说更多吗？','Did she say anything else?'),
 line('rena','没来得及。要是能看看那晚的酒单，或许就能对上她查到的东西。那张复写联，一万四，行吗？','She didn’t get the chance. That night’s tab might help me make sense of what she found. Fourteen thousand for the copy. Deal?',true)
-],offer:14000,risk:22,trust:5,delay:12,outcome:line('rena','她将酒单装进文件袋。「我认识这个记账方式，但我希望你别再去问老板。」','She slips the tab into a file envelope. “I recognize this accounting method. But I hope you won’t ask the owner about it.”',true),clue:line('narrator','玲奈拿来一张美咲此前交给她的账目照片。上面能看到同样的招待账户记号。','Rena brings back a photograph of an account record Misaki previously gave her. It bears the same hospitality account reference.',true)}
+],offer:14000,risk:22,trust:5,delay:12,outcome:line('rena','她将酒单装进文件袋。「我认识这个记账方式，但我希望你别再去问老板。」','She slips the tab into a file envelope. “I recognize this accounting method. But I hope you won’t ask the owner about it.”',true),clue:line('narrator','玲奈临走前给绫看了一张美咲早些时候拍下的账目照片。那是十月份舞团结算招待费用时留下的记录，上面的账户编号和七号桌酒单一致。也就是说，这个账户以前确实用过，停用之后，十五号却又有人把七号桌的酒钱记到了这个账户上。','Before leaving, Rena shows Aya a photograph Misaki took earlier of an October hospitality expense record for the troupe. Its account number matches the Table Seven tab. The account had been in use before it was frozen, yet someone charged Table Seven’s drinks to it on the fifteenth.',true)}
 ],pass:line('narrator','绫把复写联收回抽屉，决定暂时留着。','Aya puts the copy back in the drawer and decides to keep it for now.')},
 {
 time:'19:40',title:L('玫瑰金耳环','The rose-gold earring'),

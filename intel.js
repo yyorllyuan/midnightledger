@@ -28,7 +28,7 @@ L('修改申请单位：青岚集团','Requesting company: Seiran Group'),
 L('具体经办人：未注明','Individual requester: Not specified')],
 photo:[
 L('拍摄时间：1989年10月；背面被纸质相框遮住','Date: October 1989; reverse covered by a paper mount'),
-L('画面：边缘一名男子，侧脸部分被挡住','Image: A man at the edge of the frame, face partly obscured'),
+L('画面：边缘一名西装男子，五官清晰可辨','Image: A man in a suit at the edge of the frame; facial features clearly visible'),
 L('来源：曾在晚宴现场帮忙的赌场接待员','Source: Casino receptionist who worked at the gala'),
 L('接待员认为该男子与15日晚来过七号桌的人相似；尚未确认身份','The receptionist thinks he resembles the man who came to Table Seven on the 15th; identity unconfirmed')],
 phone:[

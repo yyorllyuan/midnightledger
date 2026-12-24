@@ -8,15 +8,22 @@ try{lang=localStorage.getItem('midnightLedgerLanguage')==='en'?'en':'zh';music=l
 let musicStarted=false;
 const tr=x=>Array.isArray(x)?x[lang==='en'?1:0]:x;
 const yen=n=>'¥ '+n.toLocaleString('en-US');
-const initial=()=>({version:5,revision:13,round:0,phase:'prologue',question:0,answers:[],queue:prologue,index:0,heard:[],active:-1,selected:-1,money:2000,risk:35,trust:50,sales:0,pending:[],nextClue:null,history:[],lastType:'',ending:false});
+const initial=()=>({version:5,revision:14,round:0,phase:'prologue',question:0,answers:[],queue:prologue,index:0,heard:[],active:-1,selected:-1,money:2000,risk:35,trust:50,sales:0,pending:[],nextClue:null,history:[],lastType:'',ending:false});
 let s=initial();
 try{const old=JSON.parse(localStorage.getItem('midnightLedgerV5'));if(old?.version===5&&Array.isArray(old.queue)&&old.round>=0&&old.round<rounds.length)s=old}catch{}
+const V14_DIALOGUE_REVISIONS={"具体的经办人我不清楚，申请单位应该写在单子上。": "具体的经办人我不清楚，申请单位应该写在单子上。要不我去问一下财务？", "I don’t know who handled it. The requesting company should be on the slip.": "I don’t know who handled it. The requesting company should be on the slip. Shall I ask accounts?", "信封里是一张十月份的慈善晚宴照片。照片装在纸质相框里，背面被纸板遮住。画面边缘站着一个男人，侧脸被前景宾客挡住了一部分。": "信封里是一张十月份的慈善晚宴照片。照片装在纸质相框里，背面被纸板遮住。画面边缘站着一个西装男子，正侧着头和旁边的人交谈，五官清晰可辨。", "Inside is a photograph from an October charity gala, mounted in a paper frame that covers the back. A man stands at the edge, his face partly obscured by another guest.": "Inside is a photograph from an October charity gala, mounted in a paper frame that covers the back. At the edge of the frame, a man in a suit is talking to another guest; his features are clearly visible.", "十五号的监控看不清男人的脸，而这张照片至少提供了另一个可能找到他的地方。": "十五号的监控画面里，男人戴着鸭舌帽，无法确认是不是照片中的这位。", "The footage from the fifteenth doesn't show the man's face. At least the photograph offers another place to look.": "The man in the December 15 footage wears a cap; there is still no way to confirm whether he is the man in the photograph.", "不认识。脸也看不完整。我只能去问问当时的宾客。": "不认识。我可以去问问那天的宾客，说不定有人知道他是谁。", "I don’t recognize him. His face isn’t clear either. I can only ask the guests who were there.": "I don’t recognise him. I can ask the guests who were there. Someone may know who he is.", "绫把登记单收进抽屉。订过房间并不意味着美咲真的去过那家旅馆。": "绫把登记单收进抽屉。", "Aya places the slip in the drawer. A reservation does not mean Misaki actually stayed at the inn.": "Aya places the slip in the drawer.", "有记录，不是道听途说。": "有记录。", "There’s a record. It isn’t just gossip.": "There’s a record.", "还是威士忌？": "还是山崎十二年？", "Whisky, as usual?": "Yamazaki 12, as usual?", "绫，再来一杯。": "绫，山崎十二年，再来一杯。", "Aya, another drink.": "Aya, another Yamazaki 12.", "明白。那下次再说。": "也行。不过我还得回去给人一个交代。绫小姐，如果这样的事多了，以后有些生意恐怕就不方便找你了。", "Understood. Maybe next time.": "Very well. But I still have to answer to someone. Miss Aya, if this keeps happening, I’m afraid certain business may no longer come your way.", "玲奈拿来一张美咲此前交给她的账目照片。上面能看到同样的招待账户记号。": "玲奈临走前给绫看了一张美咲早些时候拍下的账目照片。那是十月份舞团结算招待费用时留下的记录，上面的账户编号和七号桌酒单一致。也就是说，这个账户以前确实用过，停用之后，十五号却又有人把七号桌的酒钱记到了这个账户上。", "Rena brings back a photograph of an account record Misaki previously gave her. It bears the same hospitality account reference.": "Before leaving, Rena shows Aya a photograph Misaki took earlier of an October hospitality expense record for the troupe. Its account number matches the Table Seven tab. The account had been in use before it was frozen, yet someone charged Table Seven’s drinks to it on the fifteenth.", "老样子。少一点冰。": "山崎十二年，少放点冰。", "The usual. A little less ice.": "Yamazaki 12. A little less ice."};
 // Migrate old saves, preserving prologue funds and handwritten notes.
-if(s.revision!==13){
+if(!s.revision||s.revision<13){
  try{localStorage.setItem('midnightLedgerV12Backup',JSON.stringify(s))}catch{}
  for(const page of [...s.queue,...(s.nextClue?[s.nextClue]:[])]){if(Array.isArray(page.text))page.text=page.text.map(t=>dialogueRevisions[t]||t)}
  s.risk=35;s.revision=13;
  if(s.chapter===1){s.money=s.c1.startBalance;s.sales=s.history.filter(h=>h.buyer>=0).length;s.chapter=0;s.c1=null;s.intel=['tab','ear'];s.intelK=true;s.revisionNotice=true;startChapterOne()}
+}
+if(s.revision===13){
+ const revisions=V14_DIALOGUE_REVISIONS;
+ for(const page of [...s.queue,...(s.nextClue?[s.nextClue]:[])])if(Array.isArray(page.text))page.text=page.text.map(t=>revisions[t]||t);
+ if(s.c1?.history?.some(h=>h.round===3&&h.id==='pass')&&!s.c1.flags.seiranRefusals){s.c1.flags.seiranRefusals=1;s.c1.flags.midnightDisclosure='pass';s.c1.flags.seiranAttention=(s.c1.flags.seiranAttention||0)+1}
+ s.revision=14;
 }
 if(s.phase==='confirm'&&s.selected>=0){const b=rounds[s.round].buyers[s.selected];s.queue=[line('narrator','确认以 '+yen(b.offer)+' 的价格卖给'+cast[b.who].name[0]+'？','Sell to '+cast[b.who].name[1]+' for '+yen(b.offer)+'?')];s.index=0}
 

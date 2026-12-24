@@ -17,7 +17,7 @@ const c1Offers=[
 ];
 const c1EarOffers=[{id:'ren',price:12000,safe:-2},{id:'rena',price:50000,safe:-4}];
 const c1Results=[
-{ren:[line('ren','青岚集团？他们怎么会在报案之前就要求改账？','Seiran Group? Why would they request an amendment before she was reported missing?'),line('ren','我会先查清楚，不急着把它交上去。','I’ll look into it first. There’s no rush to turn it in.')],rena:[line('rena','……青岚？我以前查过他们的一些资金往来。没想到会在这里再碰到这个名字。','…Seiran? I investigated some of their financial dealings years ago. I didn’t expect to see that name here.',false,'subtle'),line('rena','这比酒单本身有用多了。','This is much more useful than the tab itself.')],kuro:[line('kuro','青岚是这里的老客户。不过他们特意来改这笔账，倒让我有点意外。','Seiran has been a client for years. I’m a little surprised they went to the trouble of amending this bill.'),line('kuro','辛苦了，今晚下班的事我会替你安排。','Good work. I’ll make arrangements for you after closing.')]},
+{ren:[line('ren','青岚集团？他们怎么会在报案之前就要求改账？','Seiran Group? Why would they request an amendment before she was reported missing?')],rena:[line('rena','……青岚？我以前查过他们的一些资金往来。没想到会在这里再碰到这个名字。','…Seiran? I investigated some of their financial dealings years ago. I didn’t expect to see that name here.',false,'subtle'),line('rena','这比酒单本身有用多了。','This is much more useful than the tab itself.')],kuro:[line('kuro','青岚是这里的老客户。不过他们特意来改这笔账，倒让我有点意外。','Seiran has been a client for years. I’m a little surprised they went to the trouble of amending this bill.'),line('kuro','辛苦了，今晚下班的事我会替你安排。','Good work. I’ll make arrangements for you after closing.')]},
 {ren:chapter1Text.r2renResult,rena:chapter1Text.r2renaResult,wata:chapter1Text.r2wataResult},
 {ren:chapter1Text.r3renResult,rena:chapter1Text.r3renaResult,kuro:chapter1Text.r3kuroResult}
 ];
@@ -73,6 +73,7 @@ function c1Trade(o,ear=false){
  if(!o){if(ear){c.earDone=true;c1Settle();return}
  if(c.sold.length){c1AfterMain();return}
  c.history.push({round:r,id:'pass',price:0,safe:0});
+ if(r===3){c.flags.midnightDisclosure='pass';c.flags.seiranRefusals=(c.flags.seiranRefusals||0)+1;c.flags.seiranAttention=(c.flags.seiranAttention||0)+1;}
  const result=r===3?chapter1Text.midPass:r===1?chapter1Text.r2pass:[line('aya','还有时间。','There’s still time.')];
  c1Page('c1-result',result,c.minute+1,c.minute+2,()=>({mood:r===3?'tense':'normal'}));return}
  if(ear&&c.earOwner!=='held')return;if(!ear&&c.sold.includes(o.id))return;
@@ -83,7 +84,7 @@ function c1Trade(o,ear=false){
  if(o.id==='ren'&&r!==3)c.attention.police++;if(o.id==='rena'&&r!==3)c.attention.reporter++;
  if(r===3){c.flags.midnightDisclosure=o.id;c.flags.seiranAttention=(c.flags.seiranAttention||0)+(o.id==='full'?3:o.id==='anon'?1:2);if(o.id==='full'||o.id==='ren')c.attention.police+=3;if(o.id==='full'||o.id==='rena')c.attention.reporter+=3}
  let result=ear?[line(o.id,o.id==='ren'?'我先替她保管。':'……谢谢你，绫。',o.id==='ren'?'I’ll keep it safe for her.':'…Thank you, Aya.')]:r===3?chapter1Text[{full:'fullResult',ren:'renResult',rena:'renaResult',anon:'anonResult'}[o.id]]:c1Results[r][o.id];
- if(r!==3)result=[...result,line('aya',o.safe<0?'好，成交。':'成交。','All right. It’s a deal.',false,o.safe<0?'awkward':'smile')];
+ if(r!==3&&!(r===0&&o.id==='ren'))result=[...result,line('aya',o.safe<0?'好，成交。':'成交。','All right. It’s a deal.',false,o.safe<0?'awkward':'smile')];
  c1Page(ear?'c1-ear-result':'c1-result',result,c.minute+1,c.minute+2,(p)=>({mood:r===3?'tense':(p.mood||'normal'),emotion:p.emotion||(r===3&&p.who==='aya'?'awkward':undefined)}));
 }
 function c1AfterMain(){

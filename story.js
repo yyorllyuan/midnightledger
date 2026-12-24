@@ -2,7 +2,7 @@
 const L=(zh,en)=>[zh,en];
 const line=(who,zh,en,tension=false,emotion='')=>({who,text:L(zh,en),tension,emotion});
 const cast={aya:{name:L('绫','Aya'),role:L('调酒师','Bartender'),portrait:0},ren:{name:L('莲','Ren'),role:L('警察','Detective'),portrait:1},rena:{name:L('玲奈','Rena'),role:L('调查记者','Reporter'),portrait:2},narrator:{name:L('',''),role:L('',''),portrait:0}};
-// Shu is the officer who reported Ren. His identity is deliberately unrevealed this chapter.
+// Shu is revealed only when Ren buys the gala photograph.
 const questions=[
 {prompt:line('narrator','在月轮赌场，有人花钱买消息，也有人花钱让你保密。如果有人出钱让你闭嘴，你会收下吗？','At Moonwheel Casino, people pay for secrets, or to keep them. Would you take money to stay quiet?'),choices:[L('要看他出多少钱。','That depends on the price.'),L('要看他有多怕我开口。','That depends on how afraid he is of me speaking.')]},
 {prompt:line('narrator','一个女人失踪了。如果有人肯出高价买她的消息，而你不知道他为什么要找她，你会卖吗？','A woman has gone missing. Someone offers you a fortune for a lead, but you don’t know why they want to find her. Would you sell it?',true),choices:[L('敢，但我要先找到退路。','Yes, but I need a way out first.'),L('先弄清楚谁在撒谎。','First, find out who is lying.')]}
@@ -13,7 +13,7 @@ const rounds=[
 time:'19:00',title:L('七号桌的酒单','Table Seven’s tab'),
 intro:[
 line('narrator','十二月十七日，晚上七点。月轮赌场刚刚开门，舞台上的灯亮了起来。','December 17, 7 p.m. Moonwheel Casino has just opened. The stage lights come on.'),
-line('narrator','舞团的美咲两天前失踪了。今天，团长森报了警，一位警察来到赌场调查。','Misaki, one of the dancers, went missing two days ago. Mori, the troupe director, reported her missing today. A detective has come to investigate.'),
+line('narrator','舞团的美咲两天前失踪了。今天团长森报了警，一位警察来到赌场调查。','Misaki, one of the dancers, went missing two days ago. Mori, the troupe director, reported her missing today. A detective has come to investigate.'),
 line('narrator','这位警察是酒吧的常客。绫甚至知道他每次输钱之后会点什么酒。','The detective is a regular at the bar. Aya even knows what he orders after a losing streak.'),
 line('narrator','绫翻到十五号晚上的一张酒单复写联：22点49分，七号桌点了两杯酒，记在员工招待账户上。她记得那天并没有安排员工招待。','Aya finds a carbon copy of the tab from the fifteenth. Two drinks at Table Seven, 10:49 p.m., charged to the staff hospitality account. There was no staff reception scheduled that evening.'),
 line('narrator','原单上的签字被涂掉了，不过复写联上还能看见一个“K”。那是赌场老板黑泽的签字。','The signature on the original has been crossed out, but a faint “K” is still visible on the copy. It’s the signature of Kurosawa, the casino owner.',true)
@@ -46,7 +46,7 @@ line('aya','所以，美咲是在帮你查以前的案子？','So Misaki was hel
 line('rena','算是吧。十一点前她给我打过电话，说有了新的发现，等见面再详细告诉我。后来就联系不上了。','More or less. She called me before eleven. She said she’d found something new and would tell me in person. I haven’t been able to reach her since.'),
 line('aya','她有说更多吗？','Did she say anything else?'),
 line('rena','没来得及。要是能看看那晚的酒单，或许就能对上她查到的东西。那张复写联，一万四，行吗？','She didn’t get the chance. That night’s tab might help me make sense of what she found. Fourteen thousand for the copy. Deal?',true)
-],offer:14000,risk:22,trust:5,delay:12,outcome:line('rena','她将酒单装进文件袋。「我认识这个记账方式，但我希望你别再去问老板。」','She slips the tab into a file envelope. “I recognize this accounting method. But I hope you won’t ask the owner about it.”',true),clue:line('narrator','玲奈拿来一张她之前收到的旧照片。美咲手里那张纸上，能看到同样的招待账户记号。','Rena brings back an earlier photograph she received. The slip in Misaki’s hand bears the same hospitality account reference.',true)}
+],offer:14000,risk:22,trust:5,delay:12,outcome:line('rena','她将酒单装进文件袋。「我认识这个记账方式，但我希望你别再去问老板。」','She slips the tab into a file envelope. “I recognize this accounting method. But I hope you won’t ask the owner about it.”',true),clue:line('narrator','玲奈拿来一张美咲此前交给她的账目照片。上面能看到同样的招待账户记号。','Rena brings back a photograph of an account record Misaki previously gave her. It bears the same hospitality account reference.',true)}
 ],pass:line('narrator','绫把复写联收回抽屉，决定暂时留着。','Aya puts the copy back in the drawer and decides to keep it for now.')},
 {
 time:'19:40',title:L('玫瑰金耳环','The rose-gold earring'),

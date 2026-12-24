@@ -8,18 +8,18 @@ reception:{name:L('前台','Receptionist'),role:L('','')},
 guest:{name:L('客人','Guest'),role:L('','')}
 };
 Object.assign(cast,c1People);
-const c1Titles=[L('改账记录','The amended account'),L('慈善晚宴的照片','The gala photograph'),L('有人在找东西','Someone is looking'),L('午夜交易','The midnight deal')];
+const c1Titles=[L('改账记录','The amended account'),L('慈善晚宴的照片','The gala photograph'),L('美咲的电话记录','Misaki’s telephone record'),L('午夜交易','The midnight deal')];
 const c1Base=[1180,1245,1310,1440];
 const c1Offers=[
 [{id:'ren',price:12000,safe:2},{id:'rena',price:18000,safe:-3},{id:'kuro',price:8000,safe:3}],
 [{id:'ren',price:16000,safe:2},{id:'rena',price:24000,safe:-3},{id:'wata',price:6000,safe:8}],
-[{id:'ren',price:15000,safe:-3},{id:'rena',price:28000,safe:-4},{id:'kuro',price:12000,safe:3}]
+[{id:'ren',price:20000,safe:-3},{id:'rena',price:35000,safe:-4},{id:'kuro',price:12000,safe:3}]
 ];
 const c1EarOffers=[{id:'ren',price:12000,safe:-2},{id:'rena',price:50000,safe:-4}];
 const c1Results=[
-{ren:[line('ren','青岚集团？他们前阵子不是还办了场慈善晚宴吗？','Seiran Group? Didn’t they host a charity gala recently?'),line('ren','我会先查清楚，不急着把它交上去。','I’ll look into it first. There’s no rush to turn it in.')],rena:[line('rena','……青岚？我以前查过他们的一些资金往来。没想到会在这里再碰到这个名字。','…Seiran? I investigated some of their financial dealings years ago. I didn’t expect to see that name here.',false,'subtle'),line('rena','这比酒单本身有用多了。','This is much more useful than the tab itself.')],kuro:[line('kuro','青岚是这里的老客户。不过他们特意来改这笔账，倒让我有点意外。','Seiran has been a client for years. I’m a little surprised they went to the trouble of amending this bill.'),line('kuro','辛苦了，今晚下班的事我会替你安排。','Good work. I’ll make arrangements for you after closing.')]},
+{ren:[line('ren','青岚集团？他们怎么会在报案之前就要求改账？','Seiran Group? Why would they request an amendment before she was reported missing?'),line('ren','我会先查清楚，不急着把它交上去。','I’ll look into it first. There’s no rush to turn it in.')],rena:[line('rena','……青岚？我以前查过他们的一些资金往来。没想到会在这里再碰到这个名字。','…Seiran? I investigated some of their financial dealings years ago. I didn’t expect to see that name here.',false,'subtle'),line('rena','这比酒单本身有用多了。','This is much more useful than the tab itself.')],kuro:[line('kuro','青岚是这里的老客户。不过他们特意来改这笔账，倒让我有点意外。','Seiran has been a client for years. I’m a little surprised they went to the trouble of amending this bill.'),line('kuro','辛苦了，今晚下班的事我会替你安排。','Good work. I’ll make arrangements for you after closing.')]},
 {ren:chapter1Text.r2renResult,rena:chapter1Text.r2renaResult,wata:chapter1Text.r2wataResult},
-{ren:[line('ren','我去和森确认。对方既然不是来办案的，就得弄清楚他为什么来。','I’ll check with Mori. If he wasn’t there on a case, I need to know why he came.')],rena:[line('rena','好。森那边我会想办法确认，你不用再为我多问。','All right. I’ll find a way to check with Mori. You don’t need to ask around for me.')],kuro:[line('kuro','多谢。往后有人打听你或者舞团的事，先让前台知道。','Thanks. If anyone asks about you or the troupe, let reception know first.')]}
+{ren:chapter1Text.r3renResult,rena:chapter1Text.r3renaResult,kuro:chapter1Text.r3kuroResult}
 ];
 function c1Copy(x){return JSON.parse(JSON.stringify(x))}
 function c1Page(phase,lines,from,to,decorate=()=>({})){
@@ -27,7 +27,7 @@ function c1Page(phase,lines,from,to,decorate=()=>({})){
  queue(phase,lines.map((p,i)=>({...p,...decorate(p,i),minute:Math.floor(from+(to-from)*i/Math.max(1,lines.length-1))})));
  c.minute=s.queue[0].minute;
 }
-function c1Now(){const p=s.queue[s.index];s.c1.minute=Math.max(s.c1.minute,p?.minute??0);return s.c1.minute}
+function c1Now(){const p=s.queue[s.index],c=s.c1;c.minute=Math.max(c.minute,p?.minute??0);if(p?.reveal==='gala')c.flags.galaHostKnown=true;if(p?.reveal==='shu')c.flags.shuIdentified=true;return c.minute}
 function startChapterOne(){
  if(s.chapter===1)return;
  const ear=s.history.find(h=>h.round===1)?.buyer;
@@ -38,11 +38,10 @@ function startC1Round(r){
  const c=s.c1;c.round=r;c.heard=[];c.sold=[];c.earDone=false;c.selection=null;c.roundMoney=s.money;c.roundSafety=100-s.risk;c.minute=c1Base[r];c.snapshot=null;c.snapshot=c1Copy(s);
  if(r===3){c1Page('c1-midnight',chapter1Text.midnight,1440,1451,(p,i)=>({scene:i===0?'table':undefined,mood:i>=8?'tense':'normal'}));return}
  let intro=chapter1Text['r'+(r+1)+'intro'].slice();
- if(r===2&&c.earOwner==='ren')intro.splice(6,0,line('reception','他还问过玫瑰形状的耳饰。','He also asked about rose-shaped earrings.'));
  c1Page('c1-intro',intro,c1Base[r],c1Base[r]+7);
 }
 function c1Replay(){const r=s.c1.round;s=c1Copy(s.c1.snapshot);startC1Round(r)}
-function c1Buyers(){return c1Offers[s.c1.round]||[]}
+function c1Buyers(){const c=s.c1;return (c1Offers[c.round]||[]).filter(b=>c.round!==2||b.id!=='kuro'||c.history.some(h=>h.round===0&&h.id==='kuro'))}
 function c1Inquiry(){
  const c=s.c1,done=c.heard.length===c1Buyers().length;
  c1Page('c1-inquiry',[line('narrator',done?'绫已经听完了各位客人的报价。':'绫看了看大厅。',''+(done?'Aya has heard the guests’ offers.':'Aya looks around the room.'))],c.minute,c.minute);
@@ -50,12 +49,8 @@ function c1Inquiry(){
 function c1Talk(id){
  const c=s.c1;if(c.heard.includes(id))return;c.heard.push(id);
  let lines=chapter1Text['r'+(c.round+1)+id].slice();
- if(c.round===2&&id==='ren')lines.push(...chapter1Text[c.earOwner==='ren'?'r3renEar':'r3renNoEar']);
- if(c.round===2&&id==='rena'){
- const extra=c.earOwner==='rena'?line('rena','你给我的那枚耳环，我一直收着。','I’ve kept the earring you gave me.'):c.earOwner==='ren'?line('rena','那枚耳环现在在莲手里，对吧？','Ren has the earring now, doesn’t he?'):line('rena','那枚耳环，你还留着吗？','Do you still have the earring?');
- lines.splice(Math.max(1,lines.length-2),0,{...extra,emotion:'subtle'});
- }
- c1Page('c1-talk',lines,c.minute+1,c.minute+10,(p)=>({emotion:p.who==='rena'&&/耳环|漏掉/.test(p.text[0])?'subtle':undefined}));
+
+ c1Page('c1-talk',lines,c.minute+1,c.minute+10,(p)=>({emotion:p.who==='rena'&&/耳环|漏掉/.test(p.text[0])?'subtle':p.emotion}));
 }
 function c1MidOffers(){
  const c=s.c1,counts={};for(const h of s.history){if(h.buyer>=0){const id=h.buyer===0?'ren':'rena';counts[id]=(counts[id]||0)+1}}
@@ -84,12 +79,12 @@ function c1Trade(o,ear=false){
  const before=100-s.risk;s.money+=o.price;s.risk=clamp(s.risk-o.safe);s.sales++;
  c.history.push({round:r,id:o.id,price:o.price,safe:100-s.risk-before,ear});
  if(ear)c.earOwner=o.id;else c.sold.push(o.id);
- if(r===1){c.photoOwner=o.id;if(o.id==='ren')c.flags.policeGala=true;if(o.id==='rena')c.flags.reporterGala=true}
+ if(r===0)c.flags['amend_'+o.id]=true;if(r===1){c.photoOwner=o.id;if(o.id==='ren')c.flags.policeGala=true;if(o.id==='rena')c.flags.reporterGala=true;if(o.id==='wata')c.flags.watanabeProtection=true} if(r===2&&!ear){c.flags['phone_'+o.id]=true} if(o.id==='kuro'){c.flags.kuroTrust=(c.flags.kuroTrust||0)+1;c.flags.casinoDependency=(c.flags.casinoDependency||0)+1}
  if(o.id==='ren'&&r!==3)c.attention.police++;if(o.id==='rena'&&r!==3)c.attention.reporter++;
- if(r===3){c.flags.midnightDisclosure=o.id;if(o.id==='full'||o.id==='ren')c.attention.police+=3;if(o.id==='full'||o.id==='rena')c.attention.reporter+=3}
+ if(r===3){c.flags.midnightDisclosure=o.id;c.flags.seiranAttention=(c.flags.seiranAttention||0)+(o.id==='full'?3:o.id==='anon'?1:2);if(o.id==='full'||o.id==='ren')c.attention.police+=3;if(o.id==='full'||o.id==='rena')c.attention.reporter+=3}
  let result=ear?[line(o.id,o.id==='ren'?'我先替她保管。':'……谢谢你，绫。',o.id==='ren'?'I’ll keep it safe for her.':'…Thank you, Aya.')]:r===3?chapter1Text[{full:'fullResult',ren:'renResult',rena:'renaResult',anon:'anonResult'}[o.id]]:c1Results[r][o.id];
  if(r!==3)result=[...result,line('aya',o.safe<0?'好，成交。':'成交。','All right. It’s a deal.',false,o.safe<0?'awkward':'smile')];
- c1Page(ear?'c1-ear-result':'c1-result',result,c.minute+1,c.minute+2,(p)=>({mood:r===3?'tense':'normal',emotion:p.emotion||(r===3&&p.who==='aya'?'awkward':undefined)}));
+ c1Page(ear?'c1-ear-result':'c1-result',result,c.minute+1,c.minute+2,(p)=>({mood:r===3?'tense':(p.mood||'normal'),emotion:p.emotion||(r===3&&p.who==='aya'?'awkward':undefined)}));
 }
 function c1AfterMain(){
  if(s.c1.round===2&&s.c1.earOwner==='held'&&!s.c1.earDone){

@@ -4,7 +4,8 @@ tab:L('七号桌酒单','Table Seven tab'),
 ear:L('玫瑰金玫瑰耳环','Rose-gold rose earring'),
 amend:L('改账记录','Account amendment'),
 photo:L('慈善晚宴照片','Charity gala photograph'),
-search:L('美咲物品的打听记录','Inquiry about Misaki’s belongings'),
+phone:L('美咲的电话记录','Misaki’s telephone record'),
+surveillance:L('监控调阅申请','Surveillance request'),
 midnight:L('调查及交易动向','Investigation and transaction details')
 };
 const intelFields={
@@ -26,16 +27,20 @@ L('修改后付款方：月轮赌场','New payer: Moonwheel Casino'),
 L('修改申请单位：青岚集团','Requesting company: Seiran Group'),
 L('具体经办人：未注明','Individual requester: Not specified')],
 photo:[
-L('照片背面：青岚集团慈善晚宴 · 1989年10月','Reverse inscription: Seiran Group Charity Gala · October 1989'),
+L('拍摄时间：1989年10月；背面被纸质相框遮住','Date: October 1989; reverse covered by a paper mount'),
 L('画面：边缘一名男子，侧脸部分被挡住','Image: A man at the edge of the frame, face partly obscured'),
 L('来源：曾在晚宴现场帮忙的赌场接待员','Source: Casino receptionist who worked at the gala'),
 L('接待员认为该男子与15日晚来过七号桌的人相似；尚未确认身份','The receptionist thinks he resembles the man who came to Table Seven on the 15th; identity unconfirmed')],
-search:[
-L('询问时间：12月18日下午','Inquiry: Afternoon of December 18'),
-L('对象：舞团团长森','Contact: Mori, troupe director'),
-L('所询物品：美咲遗留的信封、首饰等随身物件','Items sought: Misaki’s belongings, including envelopes and jewelry'),
-L('对方未出示证件，自称替熟人寻找物品；森不认识他','The visitor showed no identification, claimed to be asking for an acquaintance, and was unknown to Mori'),
-L('森未交出任何物品','Mori did not hand over any belongings')]
+phone:[
+L('日期：1989年12月15日 22:36','Date: December 15, 1989 · 22:36'),
+L('使用人：美咲；办公室长途电话约三分钟','Caller: Misaki; office long-distance call, about three minutes'),
+L('接听方：邻县汐见旅馆；备注：预留一间客房','Recipient: Shiomi Inn, neighbouring prefecture; note: reserve one room'),
+L('来源：电话费用登记单复写联；尚未确认入住','Source: telephone expense carbon copy; actual check-in unconfirmed')],
+surveillance:[
+L('申请日期：1989年12月16日，早于正式报案','Request date: December 16, before the official missing-person report'),
+L('申请范围：12月15日晚七号桌附近监控','Scope: footage near Table Seven on December 15'),
+L('申请方：警方部门章，未署个人姓名','Applicant: police department seal; no individual name')]
+
 };
 function syncIntel(){
  const p=s.queue[s.index]||{},t=p.text?.[0]||'',before=s.intel||[];
@@ -49,8 +54,9 @@ function syncIntel(){
   const c=s.c1,r=c.round,afterIntro=s.phase!=='c1-intro';
   if(r>0||r===0&&s.phase!=='c1-opening'&&(afterIntro||s.index>=11))ids.add('amend');
   if(r>1||r===1&&(afterIntro||s.index>=8))ids.add('photo');
-  if(r>2||r===2&&(afterIntro||t.includes('她做得对')||s.index>=8))ids.add('search');
+  if(r>2||r===2&&(afterIntro||s.index>=4))ids.add('phone');
   if(r===3&&(s.phase!=='c1-midnight'||s.index>=8))ids.add('midnight');
+  if(s.phase==='c1-end'&&s.index>=7)ids.add('surveillance');
  }
  s.intel=[...ids];
  $('openIntel').textContent=tr(L('情报档案','Intel archive'))+' · '+ids.size;
@@ -72,7 +78,7 @@ function intelOwner(id){
 function midnightFields(){
  const result=[L('宫田询问谁对美咲的事情感兴趣，以及他们知道了多少。','Miyata wants to know who is interested in Misaki and how much they know.')];
  for(const h of s.history){if(h.buyer>=0){const who=cast[h.buyer===0?'ren':'rena'].name;result.push(L(who[0]+'：序章购得'+intelNames[h.round===0?'tab':'ear'][0],who[1]+': purchased '+intelNames[h.round===0?'tab':'ear'][1]+' in the prologue'))}}
- for(const h of s.c1.history){if(h.round===3||h.id==='pass'||!cast[h.id])continue;const title=intelNames[h.ear?'ear':['amend','photo','search'][h.round]],who=cast[h.id].name;result.push(L(who[0]+'：购得'+title[0],who[1]+': purchased '+title[1]))}
+ for(const h of s.c1.history){if(h.round===3||h.id==='pass'||!cast[h.id])continue;const title=intelNames[h.ear?'ear':['amend','photo','phone'][h.round]],who=cast[h.id].name;result.push(L(who[0]+'：购得'+title[0],who[1]+': purchased '+title[1]))}
  if(result.length===1)result.push(L('尚无已成交的非公开交易记录。','No completed private transactions yet.'));
  return result;
 }
@@ -84,6 +90,8 @@ function renderIntel(){
   const title=document.createElement('summary');title.textContent=tr(intelNames[id]);entry.append(title);
   const fields=id==='midnight'?midnightFields():[...intelFields[id]];
   if(id==='tab'&&s.intelK)fields.push(L('复写联残存签字：K（赌场老板黑泽）','Visible signature on carbon copy: K (Kurosawa, casino owner)'));
+  if(id==='photo'&&s.c1.flags.galaHostKnown)fields.push(L('已确认主办方：青岚集团','Confirmed host: Seiran Group'));
+  if(id==='photo'&&s.c1.flags.shuIdentified)fields.push(L('莲确认照片中的男人是修；尚不能证明他就是15日监控中的男子','Ren identifies the man in the photo as Shu; not proof he is the man in the December 15 footage'));
   const owner=intelOwner(id);if(owner)fields.push(owner);
   const ul=document.createElement('ul');for(const field of fields){const li=document.createElement('li');li.textContent=tr(field);ul.append(li)}entry.append(ul);list.append(entry);
  }

@@ -37,3 +37,6 @@
 .intel-entry summary{cursor:pointer;color:#efd3a3;font-weight:650;font-size:16px}
 .intel-entry ul{padding-left:1.3em;margin-bottom:0;line-height:1.65;color:#e1cbb4;font-size:15px}
 .intel-entry li{margin:5px 0}
+
+.portrait.chapter1-reactions{background-image:url('chapter1-reactions.png');background-size:200% 100%}
+#revisionNotice{font-size:.88rem;color:#e9bd75;max-width:34rem;margin:0 auto 1rem}

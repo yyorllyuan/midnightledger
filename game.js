@@ -8,11 +8,16 @@ try{lang=localStorage.getItem('midnightLedgerLanguage')==='en'?'en':'zh';music=l
 let musicStarted=false;
 const tr=x=>Array.isArray(x)?x[lang==='en'?1:0]:x;
 const yen=n=>'¥ '+n.toLocaleString('en-US');
-const initial=()=>({version:5,round:0,phase:'prologue',question:0,answers:[],queue:prologue,index:0,heard:[],active:-1,selected:-1,money:2000,risk:10,trust:50,sales:0,pending:[],nextClue:null,history:[],lastType:'',ending:false});
+const initial=()=>({version:5,revision:13,round:0,phase:'prologue',question:0,answers:[],queue:prologue,index:0,heard:[],active:-1,selected:-1,money:2000,risk:35,trust:50,sales:0,pending:[],nextClue:null,history:[],lastType:'',ending:false});
 let s=initial();
 try{const old=JSON.parse(localStorage.getItem('midnightLedgerV5'));if(old?.version===5&&Array.isArray(old.queue)&&old.round>=0&&old.round<rounds.length)s=old}catch{}
-// Preserve existing cash, notes, and choices; refresh only saved dialogue.
-for(const page of [...s.queue,...(s.nextClue?[s.nextClue]:[])]){if(Array.isArray(page.text))page.text=page.text.map(t=>dialogueRevisions[t]||t)}
+// Migrate old saves, preserving prologue funds and handwritten notes.
+if(s.revision!==13){
+ try{localStorage.setItem('midnightLedgerV12Backup',JSON.stringify(s))}catch{}
+ for(const page of [...s.queue,...(s.nextClue?[s.nextClue]:[])]){if(Array.isArray(page.text))page.text=page.text.map(t=>dialogueRevisions[t]||t)}
+ s.risk=35;s.revision=13;
+ if(s.chapter===1){s.money=s.c1.startBalance;s.sales=s.history.filter(h=>h.buyer>=0).length;s.chapter=0;s.c1=null;s.intel=['tab','ear'];s.intelK=true;s.revisionNotice=true;startChapterOne()}
+}
 if(s.phase==='confirm'&&s.selected>=0){const b=rounds[s.round].buyers[s.selected];s.queue=[line('narrator','确认以 '+yen(b.offer)+' 的价格卖给'+cast[b.who].name[0]+'？','Sell to '+cast[b.who].name[1]+' for '+yen(b.offer)+'?')];s.index=0}
 
 if(!s.chapter&&s.phase==='ending'&&!s.queue.some(page=>page.transition)){const previous=s.index;s.queue.unshift(...transitionPages());s.index=previous===0?0:previous+2}
@@ -29,7 +34,7 @@ function setMusic(){music=!music;musicStarted=true;try{localStorage.setItem('mid
 function activate(){if(!musicStarted){musicStarted=true;$('bgm').volume=0;$('suspense').volume=0;syncMusic(true)}}
 let coverHideTimer;
 function cover(){clearTimeout(coverHideTimer);const el=$('opening');el.hidden=false;el.classList.remove('leaving');$('game').inert=true}
-function startGame(){const el=$('opening');if(el.hidden||el.classList.contains('leaving'))return;activate();el.classList.add('leaving');coverHideTimer=setTimeout(()=>{el.hidden=true;$('game').inert=false;render();const firstButton=$('options').querySelector('button');if(!$('next').hidden)$('next').focus();else firstButton?.focus()},850)}
+function startGame(){const el=$('opening');if(el.hidden||el.classList.contains('leaving'))return;activate();s.revisionNotice=false;el.classList.add('leaving');coverHideTimer=setTimeout(()=>{el.hidden=true;$('game').inert=false;render();const firstButton=$('options').querySelector('button');if(!$('next').hidden)$('next').focus();else firstButton?.focus()},850)}
 const guide={
 intro:L('在月轮，秘密有价，安全也有代价。尽可能赚取财富，然后全身而退。','At Moonwheel, secrets have a price. So does safety. Make your fortune and get out in one piece.'),
 rules:[
@@ -41,6 +46,7 @@ L('有些代价不会立刻出现，有些机会也不会再来。','Some costs 
 prologue:L('序章期间，安全值不会变化。但不同的选择会带来不同的机遇与风险，并影响后续剧情。','Your safety stays unchanged throughout the prologue. Every choice brings different opportunities and risks, shaping the story ahead.')
 };
 function renderGuide(){
+$('revisionNotice').hidden=!s.revisionNotice;$('revisionNotice').textContent=tr(L('剧本已更新。序章资金和笔记保留，第一章将从头开始。','Story updated. Prologue funds and notes are kept; Chapter One restarts.'));
 $('startGame').textContent=tr(L('开始游戏','Start Game'));$('openGuide').textContent=tr(L('游戏指南','Game Guide'));
 $('guideTitle').textContent=tr(L('游戏指南','Game Guide'));$('guideIntro').textContent=tr(guide.intro);
 $('guideRules').replaceChildren(...guide.rules.map(rule=>{const li=document.createElement('li');li.textContent=tr(rule);return li}));
@@ -97,7 +103,7 @@ $('music').textContent=tr(music?ui.musicOn:ui.musicOff);$('money').textContent=y
 $('chapterTitle').hidden=s.phase!=='prologue';$('roundLabel').textContent=s.phase==='prologue'?tr(ui.prologue):s.phase==='ending'?tr(ui.ending):s.phase==='failed'?tr(ui.badEnd):tr(rounds[s.round].title);
 const current=s.queue[s.index]||s.queue[0];const person=cast[current.who]||cast.narrator;const caller=current.who==='caller';const narration=current.who==='narrator'||(!caller&&!tr(person.name));$('speaker').hidden=narration;$('portrait').hidden=narration||caller||person.portrait===undefined;$('portrait').classList.toggle('c1-kuro',current.who==='kuro');$('portrait').classList.toggle('c1-guests',current.who==='wata'||current.who==='miyata');$('dialoguePanel').classList.toggle('caption-narrative',narration);$('speaker').textContent=caller?tr(L('电话那头','Caller')):tr(person.name);$('dialogue').textContent=tr(current.text);
 const emotion=current.who==='aya'?(current.emotion||(s.risk>=65?'tense':'')):'';
-$('portrait').classList.toggle('aya-expressions',!!emotion);$('portrait').classList.toggle('rena-subtle',current.who==='rena'&&current.emotion==='subtle');$('portrait').style.backgroundPosition=emotion?({smile:'left center',awkward:'center center',tense:'right center'}[emotion]||'left center'):['left center','center center','right center'][person.portrait];if(current.who==='miyata')$('portrait').style.backgroundPosition='right center';$('portraitLabel').textContent=tr(person.name)+(tr(person.role)?' / '+tr(person.role):'');$('portrait').classList.toggle('tense',s.risk>=70&&!narration);$('portrait').classList.toggle('reaction',s.phase==='result'&&s.lastType==='risky'&&s.index===1&&s.risk<70);
+$('portrait').classList.toggle('aya-expressions',!!emotion);$('portrait').classList.toggle('rena-subtle',current.who==='rena'&&current.emotion==='subtle');$('portrait').style.backgroundPosition=emotion?({smile:'left center',awkward:'center center',tense:'right center'}[emotion]||'left center'):['left center','center center','right center'][person.portrait];if(current.who==='miyata')$('portrait').style.backgroundPosition='right center';const reactionPortrait=current.who==='ren'&&current.emotion==='angry'||current.who==='rena'&&current.emotion==='shock';$('portrait').classList.toggle('chapter1-reactions',reactionPortrait);if(reactionPortrait)$('portrait').style.backgroundPosition=current.who==='ren'?'left center':'right center';$('portraitLabel').textContent=tr(person.name)+(tr(person.role)?' / '+tr(person.role):'');$('portrait').classList.toggle('tense',s.risk>=70&&!narration);$('portrait').classList.toggle('reaction',s.phase==='result'&&s.lastType==='risky'&&s.index===1&&s.risk<70);
 $('stage').classList.toggle('suspense',desiredMood()==='tense');$('stage').classList.toggle('phone-shot',current.scene==='phone');$('stage').classList.toggle('table-shot',current.scene==='table');$('stage').classList.toggle('end-card',!!current.endCard);$('endTitle').hidden=!current.endCard;$('endTitle').textContent=tr(L('序章结束','END OF PROLOGUE'));$('openingLine').textContent=tr(L('尽可能赚更多钱，也要全身而退。请时刻留意你的安全值。','Make as much money as you can. Stay safe.'));syncMusic();if(current.ring&&music&&musicStarted){const ring=$('phoneRing');if(ring.paused&&ring.currentTime===0){ring.volume=.45;ring.play().catch(()=>{})}}else{$('phoneRing').pause();$('phoneRing').currentTime=0}
 $('options').replaceChildren();$('next').hidden=false;$('next').textContent=tr(ui.next);
 if(s.phase==='prologue'){$('next').hidden=true;questions[s.question].choices.forEach((c,i)=>option(c,null,()=>answer(i)))}

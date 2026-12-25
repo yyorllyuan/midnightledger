@@ -6,9 +6,17 @@ amend:L('改账记录','Account amendment'),
 photo:L('慈善晚宴照片','Charity gala photograph'),
 phone:L('美咲的电话记录','Misaki’s telephone record'),
 surveillance:L('监控调阅申请','Surveillance request'),
-midnight:L('调查及交易动向','Investigation and transaction details')
+midnight:L('调查及交易动向','Investigation and transaction details'),
+witness:L('七号桌的争执证词','Table Seven testimony'),hotel2:L('汐见旅馆调查进展','Shiomi Inn inquiry'),casino2:L('月轮赌场的过去','Moonwheel’s past'),alias2:L('美咲的名字','Misaki’s name'),reporter2:L('玲奈十年前的调查','Rena’s investigation ten years ago'),kuro2:L('黑泽的调查动向','Kurosawa’s inquiry'),newspaper2:L('1979年的报纸','1979 newspaper')
 };
 const intelFields={
+witness:[...c2Memory.map(p=>L((cast[p.who]?.name?.[0]||'旁白')+'：'+p.text[0],(cast[p.who]?.name?.[1]||'Narration')+': '+p.text[1]))],
+hotel2:[L('美咲未办理入住。后来有人打听过那间房，身份未知。','Misaki did not check in. Someone later asked about the room; identity unknown.')],
+casino2:[L('黑泽曾得到青岚集团资金支持，并表示早已还清。','Kurosawa received funding from Seiran Group and says it has been repaid.')],
+alias2:[L('玲奈为美咲取了现在的名字，原名未知。','Rena gave Misaki her current name. Her former name is unknown.')],
+reporter2:[L('玲奈曾卧底调查毒贩，十年前的惨案仍有疑点。','Rena was an undercover reporter investigating drug traffickers. Questions remain about the tragedy ten years ago.')],
+kuro2:[L('黑泽在意谁正在调查美咲过去的身份。','Kurosawa is interested in who is investigating Misaki’s past.')],
+newspaper2:[L('1979年：警方围剿毒贩行动发生惨案。官方称毒气泄漏后发生火灾，所有在场人员及家属死亡，部分遗体严重烧毁。','1979: A police raid ended in tragedy. Officials reported a gas leak followed by fire; all present were declared dead, with some remains badly burned.')],
 tab:[
 L('交易日期：1989年12月15日 22:49','Transaction: December 15, 1989 · 22:49'),
 L('地点：七号桌','Location: Table Seven'),
@@ -45,7 +53,9 @@ L('申请方：警方部门章，未署个人姓名','Applicant: police departme
 function syncIntel(){
  const p=s.queue[s.index]||{},t=p.text?.[0]||'',before=s.intel||[];
  const ids=new Set(before);
- if(!s.chapter){
+ if(s.chapter===2){
+ const f=s.c2.flags;ids.add('surveillance');if(f.witness)ids.add('witness');if(f.hotel)ids.add('hotel2');if(f.casino)ids.add('casino2');if(f.alias)ids.add('alias2');if(f.reporter)ids.add('reporter2');if(f.kuroReaction)ids.add('kuro2');if(f.newspaper)ids.add('newspaper2');
+ }else if(!s.chapter){
   if(s.round>0||['inquiry','conversation','offer','confirm','result','ending'].includes(s.phase)||t.includes('酒单复写联：'))ids.add('tab');
   if(s.round===1&&(s.phase!=='intro'||t.includes('拿出一枚玫瑰耳环')))ids.add('ear');
   if(s.round>0||s.phase!=='intro'&&ids.has('tab')||t.includes('赌场老板黑泽的签字'))s.intelK=true;
@@ -91,7 +101,11 @@ function renderIntel(){
   const fields=id==='midnight'?midnightFields():[...intelFields[id]];
   if(id==='tab'&&s.intelK)fields.push(L('复写联残存签字：K（赌场老板黑泽）','Visible signature on carbon copy: K (Kurosawa, casino owner)'));
   if(id==='photo'&&s.c1.flags.galaHostKnown)fields.push(L('已确认主办方：青岚集团','Confirmed host: Seiran Group'));
+  if(id==='photo'&&s.c2?.flags.shuMeeting)fields.push(L('修承认十五号晚与美咲谈过。','Shu acknowledged speaking with Misaki on the fifteenth.'));
   if(id==='photo'&&s.c1.flags.shuIdentified)fields.push(L('莲确认照片中的男人是修；尚不能证明他就是15日监控中的男子','Ren identifies the man in the photo as Shu; not proof he is the man in the December 15 footage'));
+  if(id==='surveillance'&&s.c2?.flags.takagi)fields.push(L('修辨认出申请属于高木负责的部门；具体经办人未知。','Shu identifies the department headed by Takagi; the individual requester is unknown.'));
+  if(id==='witness'&&s.c2?.buyers.length)fields.push(L('已出售给：'+s.c2.buyers.map(x=>cast[x].name[0]).join('、'),'Sold to: '+s.c2.buyers.map(x=>cast[x].name[1]).join(', ')));
+  if(id==='kuro2'&&s.c2?.flags.kuroPrivate)fields.push(L('私人委托：留意打听美咲过去的人。','Private request: watch for anyone asking about Misaki’s past.'));
   const owner=intelOwner(id);if(owner)fields.push(owner);
   const ul=document.createElement('ul');for(const field of fields){const li=document.createElement('li');li.textContent=tr(field);ul.append(li)}entry.append(ul);list.append(entry);
  }

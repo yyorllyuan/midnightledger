@@ -12,7 +12,7 @@ const c1Titles=[L('改账记录','The amended account'),L('慈善晚宴的照片
 const c1Base=[1180,1245,1310,1440];
 const c1Offers=[
 [{id:'ren',price:12000,safe:2},{id:'rena',price:18000,safe:-3},{id:'kuro',price:8000,safe:3}],
-[{id:'ren',price:16000,safe:2},{id:'rena',price:24000,safe:-3},{id:'wata',price:6000,safe:8}],
+[{id:'ren',price:16000,safe:-1},{id:'rena',price:24000,safe:-3},{id:'wata',price:3000,safe:8}],
 [{id:'ren',price:20000,safe:-3},{id:'rena',price:35000,safe:-4},{id:'kuro',price:12000,safe:3}]
 ];
 const c1EarOffers=[{id:'ren',price:12000,safe:-2},{id:'rena',price:50000,safe:-4}];
@@ -52,30 +52,37 @@ function c1Talk(id){
 
  c1Page('c1-talk',lines,c.minute+1,c.minute+10,(p)=>({emotion:p.who==='rena'&&/耳环|漏掉/.test(p.text[0])?'subtle':p.emotion}));
 }
-function c1MidOffers(){
- const c=s.c1,counts={};for(const h of s.history){if(h.buyer>=0){const id=h.buyer===0?'ren':'rena';counts[id]=(counts[id]||0)+1}}
- for(const h of c.history){if(h.round!==3&&h.id!=='pass'){counts[h.id]=(counts[h.id]||0)+1}}
- const ids=Object.keys(counts),o=[];
- if(ids.length>=2)o.push({id:'full',price:ids.reduce((n,k)=>n+counts[k],0)>=3?80000:48000,safe:-12,label:L('完整调查及交易动向','Full investigation and transaction details')});
+function c1MidCounts(state=s){
+ const counts={ren:0,rena:0},c=state.c1;
+ for(const h of state.history){if(h.buyer===0)counts.ren++;else if(h.buyer===1)counts.rena++}
+ for(const h of c.history){if(h.round!==3&&(h.id==='ren'||h.id==='rena'))counts[h.id]++}
+ return counts
+}
+function c1MidOffers(state=s){
+ const counts=c1MidCounts(state),o=[];
+ const anyTrade=state.history.some(h=>h.buyer>=0)||state.c1.history.some(h=>h.round!==3&&h.id!=='pass');
+ if(counts.ren&&counts.rena)o.push({id:'full',price:counts.ren+counts.rena>=3?80000:48000,safe:-12,label:L('莲与玲奈的完整调查进展','Ren and Rena’s full investigation progress')});
  if(counts.ren)o.push({id:'ren',price:counts.ren>=2?45000:27000,safe:-7,label:L('仅透露莲的实际进度','Ren’s actual progress only')});
  if(counts.rena)o.push({id:'rena',price:counts.rena>=2?50000:30000,safe:-8,label:L('仅透露玲奈的实际进度','Rena’s actual progress only')});
- o.push({id:'anon',price:ids.length?22000:11000,safe:-3,label:L('仅匿名外围消息','Anonymous peripheral information only')});return o
+ o.push({id:'anon',price:anyTrade?22000:11000,safe:-3,label:L('仅匿名外围消息','Anonymous peripheral information only')});return o
 }
 function c1Offer(){
  const c=s.c1;
- const p=c.round===3?chapter1Text.midnight.at(-1):line('narrator','要把这份情报卖给谁？','Who will buy this information?');
+ const p=c.round===3?chapter1Text.midnight.at(-1):c.round===1?line('narrator','这张照片必须出售给一位客人。你选择谁？','The photograph must be sold to one guest. Who will you choose?'):line('narrator','要把这份情报卖给谁？','Who will buy this information?');
  c1Page('c1-offer',[p],c.minute,c.minute,()=>({mood:c.round===3?'tense':'normal'}));
 }
 function c1Choices(){return s.phase==='c1-ear-offer'?c1EarOffers:s.c1.round===3?c1MidOffers():c1Buyers().filter(x=>!s.c1.sold.includes(x.id))}
 function c1Quote(o){const gain=100-clamp(s.risk-o.safe)-(100-s.risk);return L(yen(o.price)+' · 安全值 '+(gain>0?'+':'')+gain,yen(o.price)+' · Safety '+(gain>0?'+':'')+gain)}
 function c1Trade(o,ear=false){
  const c=s.c1,r=c.round;
+ if(r===1&&!ear){if(!o){if(!c.sold.length)c1Offer();return}if(c.sold.length||!c1Offers[1].some(x=>x.id===o.id))return;o=c1Offers[1].find(x=>x.id===o.id)}
  if(!o){if(ear){c.earDone=true;c1Settle();return}
  if(c.sold.length){c1AfterMain();return}
  c.history.push({round:r,id:'pass',price:0,safe:0});
  if(r===3){c.flags.midnightDisclosure='pass';c.flags.seiranRefusals=(c.flags.seiranRefusals||0)+1;c.flags.seiranAttention=(c.flags.seiranAttention||0)+1;}
  const result=r===3?chapter1Text.midPass:r===1?chapter1Text.r2pass:[line('aya','还有时间。','There’s still time.')];
  c1Page('c1-result',result,c.minute+1,c.minute+2,()=>({mood:r===3?'tense':'normal'}));return}
+ if(r===3){const fresh=c1MidOffers().find(x=>x.id===o.id);if(!fresh||c.sold.length)return;o=fresh}
  if(ear&&c.earOwner!=='held')return;if(!ear&&c.sold.includes(o.id))return;
  const before=100-s.risk;s.money+=o.price;s.risk=clamp(s.risk-o.safe);s.sales++;
  c.history.push({round:r,id:o.id,price:o.price,safe:100-s.risk-before,ear});
@@ -97,17 +104,24 @@ function c1Settle(){
  const c=s.c1,delta=s.money-c.roundMoney,d=100-s.risk-c.roundSafety;
  c1Page('c1-settle',[line('narrator','本轮结算：'+yen(delta)+' · 安全值 '+(d>0?'+':'')+d,'Round settled: '+yen(delta)+' · Safety '+(d>0?'+':'')+d)],c.minute,c.minute);
 }
+// Recovery is granted only once per completed ordinary conversation.
+function c1Recover(id,points){
+ const flags=s.c1.flags;flags.recovery=flags.recovery||{};
+ if(flags.recovery[id])return 0;
+ flags.recovery[id]=true;
+ const before=s.risk;s.risk=clamp(s.risk-points);return before-s.risk;
+}
 function c1Next(){
  const c=s.c1;
  if(s.index<s.queue.length-1){s.index++;c1Now();render();return}
  switch(s.phase){
- case'c1-opening':startC1Round(0);break;
+ case'c1-opening':c1Recover('opening',3);startC1Round(0);break;
  case'c1-intro':case'c1-talk':c1Inquiry();break;
  case'c1-midnight':c1Offer();break;
  case'c1-result':if((c.round===0||c.round===2)&&c.sold.length>0&&c1Buyers().some(b=>!c.sold.includes(b.id)))c1Offer();else c1AfterMain();break;
  case'c1-ear-talk':c1Page('c1-ear-offer',[line('narrator','这枚耳环只能交给一个人。','The earring can only go to one person.')],c.minute,c.minute);break;
  case'c1-ear-result':c.earDone=true;c1Settle();break;
- case'c1-interlude':startC1Round(3);break;
+ case'c1-interlude':c1Recover('interlude',5);startC1Round(3);break;
  default:return
  }render()
 }
@@ -126,8 +140,8 @@ function c1Display(){
  else if(s.phase==='c1-offer'||s.phase==='c1-ear-offer'){
  $('next').hidden=true;const ear=s.phase==='c1-ear-offer';
  if(!ear&&(c.round===0||c.round===2)){$('roundLabel').textContent=tr(L('可出售给多人，请谨慎权衡收益与后果。','Multiple buyers allowed. Weigh the rewards and consequences carefully.'))}
- for(const o of c1Choices()){let title=o.label||L('卖给'+cast[o.id].name[0],'Sell to '+cast[o.id].name[1]);let sub=c1Quote(o);if(o.id==='wata')sub=L(sub[0]+' · 有时候，保障比情报更值钱。',sub[1]+' · Sometimes protection is worth more than intel.');option(title,sub,()=>c1Trade(o,ear))}
- option(!ear&&c.sold.length?L('结束交易','Finish trading'):ui.pass,null,()=>c1Trade(null,ear),'pass')
+ for(const o of c1Choices()){let title=o.label||L('卖给'+cast[o.id].name[0],'Sell to '+cast[o.id].name[1]);let sub=c1Quote(o);option(title,sub,()=>c1Trade(o,ear))}
+ if(ear||c.round!==1)option(!ear&&c.sold.length?L('结束交易','Finish trading'):ui.pass,null,()=>c1Trade(null,ear),'pass')
  }else if(s.phase==='c1-settle'){$('next').hidden=true;option(L('继续剧情','Continue story'),null,c1Continue);option(L('重玩本关','Replay this round'),null,c1Replay,'pass')}
- else if(s.phase==='c1-end'&&s.index===s.queue.length-1){$('next').hidden=true;option(L('第二章 · 敬请期待','Chapter Two · Coming soon'),null,()=>{},'pass');$('options').lastChild.disabled=true;option(ui.retry,null,()=>ask('reset'),'pass')}
+ else if(s.phase==='c1-end'&&s.index===s.queue.length-1){$('next').hidden=true;option(L('进入第二章','Enter Chapter Two'),null,startChapterTwo);option(ui.retry,null,()=>ask('reset'),'pass')}
 }
